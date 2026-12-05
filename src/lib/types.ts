@@ -33,6 +33,27 @@ export interface Token {
   curated: boolean;
   /** Share of supply held by top wallets, %. Only set by providers that have it. */
   topHolderPct?: number | null;
+  /** GMGN on-chain risk metadata. Null means the provider did not report a value. */
+  gmgnRisk?: {
+    rugRatio: number | null;
+    top10HolderPct: number | null;
+    insiderPct: number | null;
+    bundlerPct: number | null;
+    devHoldPct: number | null;
+    lockPct: number | null;
+    buyTaxPct: number | null;
+    sellTaxPct: number | null;
+    mintAuthorityActive: boolean | null;
+    freezeAuthorityActive: boolean | null;
+    ownerRenounced: boolean | null;
+    honeypot: boolean | null;
+    washTrading: boolean | null;
+    openSource: boolean | null;
+    burnStatus: string | null;
+    creatorStatus: string | null;
+    sniperCount: number | null;
+    smartMoneyCount: number | null;
+  };
 }
 
 export interface Match {
