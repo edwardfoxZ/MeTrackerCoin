@@ -49,7 +49,7 @@ export async function searchPairs(query: string): Promise<DexPair[]> {
 }
 
 export async function pairsForToken(address: string): Promise<DexPair[]> {
-  const data = await getJson<{ pairs?: unknown }>(`/latest/dex/tokens/${encodeURIComponent(address)}`, 15_000);
+  const data = await getJson<{ pairs?: unknown }>(`/latest/dex/tokens/${encodeURIComponent(address)}`, 8_000);
   return asArray<DexPair>(data?.pairs);
 }
 
