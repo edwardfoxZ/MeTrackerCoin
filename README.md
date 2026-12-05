@@ -30,7 +30,7 @@ cp .env.example .env.local   # then set DATA_MODE=mock
 ## What the numbers mean
 
 - **"AI" matches are not AI yet.** `src/lib/ranking.ts` scores volume (40), liquidity (30), 24h momentum (20) and buy share (10). High-risk tokens are excluded. Paid boosts are ignored.
-- **"Trending" is assembled here.** The app combines pinned established memes (`src/lib/seeds.ts`), recently profiled tokens, community takeovers, boosted tokens and optional GMGN trending feeds (paid promotion, labelled on cards). It is not DexScreener's website trending list. "Popularity" sorting is 24h volume in discovery and liquidity in search.
+- **"Trending" is assembled here.** The app combines pinned established memes (`src/lib/seeds.ts`), recently profiled tokens, community takeovers, boosted tokens and optional GMGN trending feeds (paid boosts are labelled on cards). It is not DexScreener's website trending list. "Popularity" sorting is 24h volume in discovery and liquidity in search.
 - **Blue checkmark** = on the pinned list. It is not an audit or endorsement.
 - **Card sparklines** are approximations joined from the 5m/1h/6h/24h changes, not price history.
 - Price, liquidity and volume are for one **main pool** (deepest among pools with at least $1K daily volume). Age is the oldest pool seen.
@@ -58,7 +58,7 @@ src/
   hooks/                data fetching and debounce
   lib/
     dexscreener/        HTTP client (timeout, short cache), raw types, normalizer
-    providers/          provider interfaces + dexscreener, mock, gmgn (stub)
+    providers/          provider interfaces + dexscreener, mock, gmgn
     types.ts            the app's own Token model
     risk.ts ranking.ts filters.ts format.ts seeds.ts
 tests/                  unit tests for the pure logic
@@ -74,15 +74,20 @@ The browser only calls this app's API routes. The one exception is the chart ifr
 | `DEXSCREENER_BASE_URL` | override the API host (testing or a proxy) |
 | `GMGN_API_KEY` | reserved; unused today |
 
-## Adding GMGN.ai
+## GMGN.ai integration
 
-Nothing calls GMGN yet. `src/lib/providers/gmgn.ts` is the hook:
+The optional read-only GMGN feed uses the documented `gmgn-cli market trending` and `gmgn-cli token security` commands.
 
-1. Get an API key at <https://gmgn.ai/ai> and read <https://github.com/GMGNAI/gmgn-skills>. Their tooling is an agent-oriented CLI (`gmgn-cli`) with market, token and tracking skills, so check what access your key allows from a web server before designing around it.
-2. Return a `MatchEngine` (smart-money or trending ranking) and/or a `SignalProvider` (for example, set `topHolderPct`).
-3. `getProviders()` picks them up. The carousel subtitle and "Concentrated" badge follow automatically.
+1. Install the CLI on the Node.js host: `npm install -g gmgn-cli`.
+2. Apply for an API key at <https://gmgn.ai/ai>.
+3. Set `GMGN_API_KEY` in the server environment. Optionally set `GMGN_CLI_PATH` if the executable is not on `PATH`.
 
-Trenches or smart-money feeds need new fields on `Token` and new UI. Keep the key server-side, and do not give this app a trading private key.
+The adapter requests 1h trending on Solana, Ethereum, BSC, Base, Arbitrum and Avalanche, caches trending results for 45 seconds, and uses token addresses to expand DexScreener pool discovery. The token detail endpoint performs a token-specific GMGN security lookup and caches it for five minutes.
+
+GMGN findings include top-10 holder concentration, rug-risk estimate, honeypot and wash-trading flags, insider/bundler activity, developer holdings, mint/freeze authority (Solana), owner status, source verification, taxes and reported LP lock percentage. Missing values remain unknown. The detailed security query is unfiltered; the trending feed may apply GMGN's chain-specific default safety filters, so it is not a complete list of risky tokens.
+
+This integration requires a persistent Node.js runtime with child-process support and a working `gmgn-cli` executable. It is disabled when `GMGN_API_KEY` is unset. Only read-only commands are invoked; no swap, wallet, or trading private key is used. GMGN metrics are third-party signals, not independent audits. The app does not yet verify locker legitimacy, unlock dates, proxy admin permissions, or linked-wallet relationships.
+
 
 ## Before deploying publicly
 
