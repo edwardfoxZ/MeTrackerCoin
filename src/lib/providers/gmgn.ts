@@ -8,7 +8,6 @@ const execFileAsync = promisify(execFile);
 const TTL = 45_000;
 const CHAINS: Record<string, string> = {
   solana: "sol", ethereum: "eth", bsc: "bsc", base: "base",
-  arbitrum: "arbitrum", avalanche: "avalanche",
 };
 type GmgnRow = Record<string, unknown> & { address?: string; chain?: string; token_address?: string };
 let snapshot: { expires: number; rows: GmgnRow[] } | null = null;
