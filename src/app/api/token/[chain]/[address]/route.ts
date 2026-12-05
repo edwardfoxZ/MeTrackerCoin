@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { proxyBackend } from "@/lib/backend";
 import { errorResponse, isDemoRequest } from "@/lib/api";
 import { getProviders } from "@/lib/providers";
 import type { TokenResponse } from "@/lib/types";
@@ -12,6 +13,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ chai
   const { chain, address } = await params;
   if (!CHAIN.test(chain) || !ADDRESS.test(address) || address.includes("..")) {
     return NextResponse.json({ error: "Invalid chain or address." }, { status: 400 });
+  }
+  if (!isDemoRequest(request.url)) {
+    const proxied = await proxyBackend("/v1/token/" + encodeURIComponent(chain) + "/" + encodeURIComponent(address));
+    if (proxied) return proxied;
   }
   try {
     const { market, signals, source } = getProviders(isDemoRequest(request.url));
