@@ -82,7 +82,7 @@ The optional read-only GMGN feed uses the documented `gmgn-cli market trending` 
 2. Apply for an API key at <https://gmgn.ai/ai>.
 3. Set `GMGN_API_KEY` in the server environment. Optionally set `GMGN_CLI_PATH` if the executable is not on `PATH`.
 
-The adapter requests 1h trending on Solana, Ethereum, BSC, Base, Arbitrum and Avalanche, caches trending results for 45 seconds, and uses token addresses to expand DexScreener pool discovery. The token detail endpoint performs a token-specific GMGN security lookup and caches it for five minutes.
+The adapter requests 1h trending on Solana, Ethereum, BSC and Base, caches trending results for 45 seconds, and uses token addresses to expand DexScreener pool discovery. The token detail endpoint performs a token-specific GMGN security lookup and caches it for five minutes.
 
 GMGN findings include top-10 holder concentration, rug-risk estimate, honeypot and wash-trading flags, insider/bundler activity, developer holdings, mint/freeze authority (Solana), owner status, source verification, taxes and reported LP lock percentage. Missing values remain unknown. The detailed security query is unfiltered; the trending feed may apply GMGN's chain-specific default safety filters, so it is not a complete list of risky tokens.
 
