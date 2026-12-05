@@ -188,7 +188,7 @@ export function Dashboard() {
                 Showing {Math.min(limit, visible.length)} of {visible.length}
                 {visible.length !== all.length && ` (${all.length - visible.length} hidden by filters)`}
                 {searching && ". Tickers are not unique: check the address before trusting a match."}
-                {!searching && !isDemo && ". Includes pinned majors, newly profiled and paid-boost tokens."}
+                {!searching && !isDemo && ". Includes pinned majors, DexScreener feeds and optional GMGN trending tokens."}
               </p>
             )}
             {active.error && active.data && <p className="mb-3 text-xs text-warn">Refresh failed: {active.error}</p>}
