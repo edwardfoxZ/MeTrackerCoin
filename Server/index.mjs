@@ -28,7 +28,7 @@ async function jsonFetch(url,timeout=9000){const r=await fetch(url,{headers:{acc
 async function dex(path,ttl=30000){return cached("dex:"+path,ttl,()=>jsonFetch(DEX+path))}
 const arr=v=>Array.isArray(v)?v:[];
 const key=(c,a)=>c+":"+String(a).toLowerCase();
-const num=v=>{const x=Number(v);return Number.isFinite(x)?x:null};
+const num=v=>{if(v===null||v===undefined||v==="")return null;const x=Number(v);return Number.isFinite(x)?x:null};
 const pct=v=>{const x=num(v);return x!==null&&x>=0&&x<=1?x*100:null};
 function safeUrl(v){try{const u=new URL(v);return ["http:","https:"].includes(u.protocol)?u.toString():null}catch{return null}}
 function normalizePairs(pairs){
