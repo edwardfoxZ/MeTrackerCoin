@@ -1,5 +1,5 @@
 import "server-only";
-import { latestBoosts, latestProfiles, pairsForToken, pairsForTokens, searchPairs, topBoosts } from "../dexscreener/client";
+import { latestBoosts, latestCommunityTakeovers, latestProfiles, pairsForToken, pairsForTokens, searchPairs, topBoosts } from "../dexscreener/client";
 import { pairsToTokens } from "../dexscreener/normalize";
 import type { DexPair, DexTokenRef } from "../dexscreener/schema";
 import { SEED_KEYS, SEED_TOKENS, tokenKey } from "../seeds";
@@ -15,10 +15,11 @@ const BATCH_SIZE = 30;
  * pinned long-running memes + recently profiled tokens + boosted (paid) tokens.
  */
 async function discover(): Promise<{ tokens: Token[]; partial: boolean }> {
-  const feeds = await Promise.allSettled([topBoosts(), latestBoosts(), latestProfiles(), gmgnTokenRefs()]);
+  const feeds = await Promise.allSettled([gmgnTokenRefs(), topBoosts(), latestBoosts(), latestProfiles(), latestCommunityTakeovers()]);
   const refs: DexTokenRef[] = [
     ...SEED_TOKENS.map((s) => ({ chainId: s.chainId, tokenAddress: s.address })),
-    ...feeds.flatMap((f) => (f.status === "fulfilled" ? f.value : [])),
+    ...(feeds[0].status === "fulfilled" ? feeds[0].value : []),
+    ...feeds.slice(1).flatMap((f) => (f.status === "fulfilled" ? f.value : [])),
   ];
 
   const byChain = new Map<string, Map<string, string>>();
