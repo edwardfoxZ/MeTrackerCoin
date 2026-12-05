@@ -44,7 +44,7 @@ function getJson<T>(path: string, ttlMs: number): Promise<T> {
 const asArray = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 
 export async function searchPairs(query: string): Promise<DexPair[]> {
-  const data = await getJson<{ pairs?: unknown }>(`/latest/dex/search?q=${encodeURIComponent(query)}`, 20_000);
+  const data = await getJson<{ pairs?: unknown }>(`/latest/dex/search?q=${encodeURIComponent(query)}`, 8_000);
   return asArray<DexPair>(data?.pairs);
 }
 
