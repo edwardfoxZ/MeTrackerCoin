@@ -3,18 +3,19 @@ import { latestBoosts, latestProfiles, pairsForToken, pairsForTokens, searchPair
 import { pairsToTokens } from "../dexscreener/normalize";
 import type { DexPair, DexTokenRef } from "../dexscreener/schema";
 import { SEED_KEYS, SEED_TOKENS, tokenKey } from "../seeds";
+import { gmgnTokenRefs } from "./gmgn";
 import type { Token } from "../types";
 import type { MarketDataProvider } from "./types";
 
-const CHAINS = ["solana", "ethereum", "base", "bsc"];
-const MAX_PER_CHAIN = 30;
+const MAX_PER_CHAIN = 120;
+const BATCH_SIZE = 30;
 
 /**
  * The public API has no "trending" endpoint. Discovery combines:
  * pinned long-running memes + recently profiled tokens + boosted (paid) tokens.
  */
 async function discover(): Promise<{ tokens: Token[]; partial: boolean }> {
-  const feeds = await Promise.allSettled([topBoosts(), latestBoosts(), latestProfiles()]);
+  const feeds = await Promise.allSettled([topBoosts(), latestBoosts(), latestProfiles(), gmgnTokenRefs()]);
   const refs: DexTokenRef[] = [
     ...SEED_TOKENS.map((s) => ({ chainId: s.chainId, tokenAddress: s.address })),
     ...feeds.flatMap((f) => (f.status === "fulfilled" ? f.value : [])),
@@ -22,14 +23,19 @@ async function discover(): Promise<{ tokens: Token[]; partial: boolean }> {
 
   const byChain = new Map<string, Map<string, string>>();
   for (const { chainId, tokenAddress } of refs) {
-    if (!chainId || !tokenAddress || !CHAINS.includes(chainId)) continue;
+    if (!chainId || !tokenAddress) continue;
     const set = byChain.get(chainId) ?? new Map<string, string>();
     if (set.size < MAX_PER_CHAIN) set.set(tokenKey(chainId, tokenAddress), tokenAddress);
     byChain.set(chainId, set);
   }
 
   const batches = await Promise.allSettled(
-    [...byChain.entries()].map(([chain, set]) => pairsForTokens(chain, [...set.values()])),
+    [...byChain.entries()].flatMap(([chain, set]) => {
+      const addresses = [...set.values()];
+      const chunks: string[][] = [];
+      for (let i = 0; i < addresses.length; i += BATCH_SIZE) chunks.push(addresses.slice(i, i + BATCH_SIZE));
+      return chunks.map((chunk) => pairsForTokens(chain, chunk));
+    }),
   );
   const pairs: DexPair[] = batches.flatMap((b) => (b.status === "fulfilled" ? b.value : []));
   const failure = batches.find((b) => b.status === "rejected");
