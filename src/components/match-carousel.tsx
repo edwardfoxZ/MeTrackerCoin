@@ -26,8 +26,13 @@ export function MatchCarousel({ matches, loading, engine, onSelect }: Props) {
   const measure = useCallback(() => {
     const el = track.current;
     if (!el) return;
-    const next = { start: el.scrollLeft <= 2, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2 };
-    setEdges((prev) => (prev.start === next.start && prev.end === next.end ? prev : next));
+    const next = {
+      start: el.scrollLeft <= 2,
+      end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 2,
+    };
+    setEdges((prev) =>
+      prev.start === next.start && prev.end === next.end ? prev : next,
+    );
   }, []);
 
   useEffect(() => {
@@ -43,7 +48,13 @@ export function MatchCarousel({ matches, loading, engine, onSelect }: Props) {
     const el = track.current;
     if (!el) return;
     stop.current?.();
-    const target = Math.max(0, Math.min(el.scrollWidth - el.clientWidth, el.scrollLeft + direction * el.clientWidth * 0.85));
+    const target = Math.max(
+      0,
+      Math.min(
+        el.scrollWidth - el.clientWidth,
+        el.scrollLeft + direction * el.clientWidth * 0.85,
+      ),
+    );
     if (reduceMotion) {
       el.scrollLeft = target;
       return;
@@ -67,8 +78,14 @@ export function MatchCarousel({ matches, loading, engine, onSelect }: Props) {
     <section aria-labelledby="matches-title" className="grid-glow relative">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="matches-title" className="flex items-center gap-3 text-2xl font-bold tracking-tight sm:text-3xl">
-            <Sparkles aria-hidden className="h-7 w-7 text-neon drop-shadow-[0_0_8px_#ff2d8a]" />
+          <h2
+            id="matches-title"
+            className="flex items-center gap-3 text-2xl font-bold tracking-tight sm:text-3xl"
+          >
+            <Sparkles
+              aria-hidden
+              className="h-7 w-7 text-neon drop-shadow-[0_0_8px_#ff2d8a]"
+            />
             <span>
               Top matches by <span className="text-neon text-glow">AI</span>
             </span>
@@ -80,10 +97,24 @@ export function MatchCarousel({ matches, loading, engine, onSelect }: Props) {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="icon" className="rounded-full" onClick={() => page(-1)} disabled={edges.start} aria-label="Previous matches">
+          <Button
+            variant="outline"
+            size="icon"
+            className="rounded-full"
+            onClick={() => page(-1)}
+            disabled={edges.start}
+            aria-label="Previous matches"
+          >
             <ChevronLeft className="h-5 w-5" />
           </Button>
-          <Button variant="outline" size="icon" className="rounded-full" onClick={() => page(1)} disabled={edges.end} aria-label="Next matches">
+          <Button
+            variant="outline"
+            size="icon"
+            className="rounded-full"
+            onClick={() => page(1)}
+            disabled={edges.end}
+            aria-label="Next matches"
+          >
             <ChevronRight className="h-5 w-5" />
           </Button>
         </div>
@@ -94,7 +125,11 @@ export function MatchCarousel({ matches, loading, engine, onSelect }: Props) {
           No token passes the high-risk screen right now. Browse the grid below.
         </p>
       ) : (
-        <ul ref={track} onScroll={measure} className="no-scrollbar -mx-1 flex snap-x gap-3 overflow-x-auto px-1 py-2">
+        <ul
+          ref={track}
+          onScroll={measure}
+          className="no-scrollbar -mx-1 flex snap-x gap-3 overflow-x-auto px-1 py-2"
+        >
           {loading
             ? Array.from({ length: 6 }, (_, i) => (
                 <li key={i} className={CARD}>
@@ -109,7 +144,12 @@ export function MatchCarousel({ matches, loading, engine, onSelect }: Props) {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: Math.min(i, 6) * 0.05 }}
                 >
-                  <MatchCard token={m.token} score={m.score} reasons={m.reasons} onSelect={onSelect} />
+                  <MatchCard
+                    token={m.token}
+                    score={m.score}
+                    reasons={m.reasons}
+                    onSelect={onSelect}
+                  />
                 </motion.li>
               ))}
         </ul>

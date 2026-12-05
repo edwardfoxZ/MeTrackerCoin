@@ -42,9 +42,12 @@ body {
   inset: -1.25rem 0 0;
   z-index: -1;
   background-image: linear-gradient(rgba(255, 45, 138, 0.09) 1px, transparent 1px),
+    url("../components/ui/metrackercoin.png"),
     linear-gradient(90deg, rgba(255, 45, 138, 0.09) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: radial-gradient(ellipse at 75% 0%, #000, transparent 70%);
+  background-size: 32px 32px, cover, 32px 32px;
+  background-position: top left, center, top left;
+  background-repeat: repeat, no-repeat, repeat;
+  mask-image: linear-gradient(to left, transparent, #000 35%);
 }
 
 @keyframes fade-in {

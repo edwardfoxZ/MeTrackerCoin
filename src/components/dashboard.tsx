@@ -4,7 +4,14 @@ import { Flame, FlaskConical, SlidersHorizontal } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useApi } from "@/hooks/use-api";
 import { useDebounce } from "@/hooks/use-debounce";
-import { countActiveFilters, DEFAULT_FILTERS, matchesFilters, sortTokens, type Filters, type SortKey } from "@/lib/filters";
+import {
+  countActiveFilters,
+  DEFAULT_FILTERS,
+  matchesFilters,
+  sortTokens,
+  type Filters,
+  type SortKey,
+} from "@/lib/filters";
 import type { DiscoverResponse, SearchResponse, Token } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { FiltersPanel } from "./filters-panel";
@@ -14,7 +21,13 @@ import { EmptyState, ErrorState, GRID, GridSkeleton } from "./states";
 import { TokenCard } from "./token-card";
 import { TokenDetail, type TokenRef } from "./token-detail";
 import { Button } from "./ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "./ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "./ui/dialog";
 import { Select } from "./ui/select";
 
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
@@ -37,7 +50,11 @@ function useSelectedToken() {
     const read = () => {
       const raw = new URLSearchParams(window.location.search).get("token");
       const at = raw?.indexOf(":") ?? -1;
-      setSelected(raw && at > 0 ? { chainId: raw.slice(0, at), address: raw.slice(at + 1) } : null);
+      setSelected(
+        raw && at > 0
+          ? { chainId: raw.slice(0, at), address: raw.slice(at + 1) }
+          : null,
+      );
     };
     const onPop = () => {
       pushed.current = false;
@@ -85,28 +102,56 @@ export function Dashboard() {
   const debounced = useDebounce(trimmed, 350);
   const searching = trimmed.length > 0;
 
-  const discover = useApi<DiscoverResponse>(`/api/discover${demo ? "?demo=1" : ""}`, 60_000);
+  const discover = useApi<DiscoverResponse>(
+    `/api/discover${demo ? "?demo=1" : ""}`,
+    60_000,
+  );
   const search = useApi<SearchResponse>(
-    searching && debounced ? `/api/search?q=${encodeURIComponent(debounced)}${demo ? "&demo=1" : ""}` : null,
+    searching && debounced
+      ? `/api/search?q=${encodeURIComponent(debounced)}${demo ? "&demo=1" : ""}`
+      : null,
   );
 
   const active = searching ? search : discover;
-  const pending = searching && (debounced !== trimmed || (search.loading && !search.data));
+  const pending =
+    searching && (debounced !== trimmed || (search.loading && !search.data));
   const loading = pending || (active.loading && !active.data);
   const source = active.data?.source ?? discover.data?.source;
   const isDemo = source === "mock";
 
   const all = useMemo<Token[]>(() => active.data?.tokens ?? [], [active.data]);
-  const visible = useMemo(() => sortTokens(all.filter((t) => matchesFilters(t, filters)), sort), [all, filters, sort]);
-  const chains = useMemo(() => [...new Set([...(discover.data?.tokens ?? []), ...all].map((t) => t.chainId))].sort(), [discover.data, all]);
+  const visible = useMemo(
+    () =>
+      sortTokens(
+        all.filter((t) => matchesFilters(t, filters)),
+        sort,
+      ),
+    [all, filters, sort],
+  );
+  const chains = useMemo(
+    () =>
+      [
+        ...new Set(
+          [...(discover.data?.tokens ?? []), ...all].map((t) => t.chainId),
+        ),
+      ].sort(),
+    [discover.data, all],
+  );
   const activeCount = countActiveFilters(filters);
 
   useEffect(() => setLimit(PAGE), [debounced, filters, sort]);
 
   const selectedToken = useMemo(() => {
     if (!selected) return null;
-    const pool = [...(search.data?.tokens ?? []), ...(discover.data?.tokens ?? [])];
-    return pool.find((t) => t.chainId === selected.chainId && t.address === selected.address) ?? null;
+    const pool = [
+      ...(search.data?.tokens ?? []),
+      ...(discover.data?.tokens ?? []),
+    ];
+    return (
+      pool.find(
+        (t) => t.chainId === selected.chainId && t.address === selected.address,
+      ) ?? null
+    );
   }, [selected, search.data, discover.data]);
 
   const apply = (f: Filters) => {
@@ -116,15 +161,28 @@ export function Dashboard() {
 
   return (
     <>
-      <Header query={query} onQueryChange={setQuery} onSubmit={() => results.current?.scrollIntoView({ behavior: "smooth" })} />
+      <Header
+        query={query}
+        onQueryChange={setQuery}
+        onSubmit={() => results.current?.scrollIntoView({ behavior: "smooth" })}
+      />
 
       <main className="mx-auto max-w-[1600px] px-4 pb-16 pt-5 sm:px-6">
         {isDemo && (
-          <div role="status" className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-warn/50 bg-warn/10 px-4 py-2.5 text-sm text-warn">
+          <div
+            role="status"
+            className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-warn/50 bg-warn/10 px-4 py-2.5 text-sm text-warn"
+          >
             <FlaskConical aria-hidden className="h-4 w-4" />
-            <strong>Demo data.</strong> These prices and stats are invented. Do not trade on them.
+            <strong>Demo data.</strong> These prices and stats are invented. Do
+            not trade on them.
             {demo && (
-              <Button variant="outline" size="sm" className="ml-auto" onClick={() => setDemo(false)}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="ml-auto"
+                onClick={() => setDemo(false)}
+              >
                 Back to live
               </Button>
             )}
@@ -148,21 +206,39 @@ export function Dashboard() {
         )}
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_17.5rem]">
-          <section ref={results} aria-labelledby="grid-title" className="min-w-0 scroll-mt-36 md:scroll-mt-24">
+          <section
+            ref={results}
+            aria-labelledby="grid-title"
+            className="min-w-0 scroll-mt-36 md:scroll-mt-24"
+          >
             <div className="mb-4 flex flex-wrap items-center gap-3">
-              <h2 id="grid-title" className="flex min-w-0 items-center gap-2 text-xl font-bold sm:text-2xl">
+              <h2
+                id="grid-title"
+                className="flex min-w-0 items-center gap-2 text-xl font-bold sm:text-2xl"
+              >
                 <Flame aria-hidden className="h-6 w-6 shrink-0 text-neon" />
-                <span className="truncate">{searching ? `Results for “${trimmed}”` : "Trending Meme Tokens"}</span>
+                <span className="truncate">
+                  {searching
+                    ? `Results for “${trimmed}”`
+                    : "Trending Meme Tokens"}
+                </span>
               </h2>
               {!searching && discover.data && !isDemo && (
                 <span
                   title={`Updated ${new Date(discover.data.updatedAt).toLocaleTimeString()}`}
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold",
-                    discover.error ? "bg-warn/15 text-warn" : "bg-neon/15 text-neon",
+                    discover.error
+                      ? "bg-warn/15 text-warn"
+                      : "bg-neon/15 text-neon",
                   )}
                 >
-                  <span className={cn("h-1.5 w-1.5 rounded-full bg-current", !discover.error && "animate-pulse")} />
+                  <span
+                    className={cn(
+                      "h-1.5 w-1.5 rounded-full bg-current",
+                      !discover.error && "animate-pulse",
+                    )}
+                  />
                   {discover.error ? "Stale" : "Live"}
                 </span>
               )}
@@ -175,37 +251,82 @@ export function Dashboard() {
                     </Button>
                   </DialogTrigger>
                   <DialogContent side="right" aria-describedby={undefined}>
-                    <FiltersPanel applied={filters} chains={chains} onApply={apply} heading={<DialogTitle>Filters</DialogTitle>} />
-                    <DialogDescription className="sr-only">Narrow the token list.</DialogDescription>
+                    <FiltersPanel
+                      applied={filters}
+                      chains={chains}
+                      onApply={apply}
+                      heading={<DialogTitle>Filters</DialogTitle>}
+                    />
+                    <DialogDescription className="sr-only">
+                      Narrow the token list.
+                    </DialogDescription>
                   </DialogContent>
                 </Dialog>
-                <Select label="Sort by" prefix="Sort by:" value={sort} onValueChange={setSort} options={SORT_OPTIONS} className="min-w-0 flex-1 sm:w-56" />
+                <Select
+                  label="Sort by"
+                  prefix="Sort by:"
+                  value={sort}
+                  onValueChange={setSort}
+                  options={SORT_OPTIONS}
+                  className="min-w-0 flex-1 sm:w-56"
+                />
               </div>
             </div>
 
             {active.data && (
               <p aria-live="polite" className="mb-3 text-xs text-muted">
                 Showing {Math.min(limit, visible.length)} of {visible.length}
-                {visible.length !== all.length && ` (${all.length - visible.length} hidden by filters)`}
-                {searching && ". Tickers are not unique: check the address before trusting a match."}
-                {!searching && !isDemo && ". Includes pinned majors, DexScreener feeds and optional GMGN trending tokens."}
+                {visible.length !== all.length &&
+                  ` (${all.length - visible.length} hidden by filters)`}
+                {searching &&
+                  ". Tickers are not unique: check the address before trusting a match."}
+                {!searching &&
+                  !isDemo &&
+                  ". Includes pinned majors, DexScreener feeds."}
               </p>
             )}
-            {active.error && active.data && <p className="mb-3 text-xs text-warn">Refresh failed: {active.error}</p>}
-            {!searching && discover.data?.partial && <p className="mb-3 text-xs text-warn">Some data sources did not respond. This list may be incomplete.</p>}
+            {active.error && active.data && (
+              <p className="mb-3 text-xs text-warn">
+                Refresh failed: {active.error}
+              </p>
+            )}
+            {!searching && discover.data?.partial && (
+              <p className="mb-3 text-xs text-warn">
+                Some data sources did not respond. This list may be incomplete.
+              </p>
+            )}
 
             {loading ? (
               <GridSkeleton />
             ) : active.error && !active.data ? (
-              <ErrorState message={active.error} onRetry={active.reload} onDemo={demo ? undefined : () => setDemo(true)} />
+              <ErrorState
+                message={active.error}
+                onRetry={active.reload}
+                onDemo={demo ? undefined : () => setDemo(true)}
+              />
             ) : !all.length ? (
               <EmptyState
                 title={searching ? "No tokens found" : "Nothing to show yet"}
-                body={searching ? "Try a different symbol or name, or paste the full token address." : "The data source returned no tokens."}
-                action={searching ? { label: "Clear search", onClick: () => setQuery("") } : { label: "Refresh", onClick: discover.reload }}
+                body={
+                  searching
+                    ? "Try a different symbol or name, or paste the full token address."
+                    : "The data source returned no tokens."
+                }
+                action={
+                  searching
+                    ? { label: "Clear search", onClick: () => setQuery("") }
+                    : { label: "Refresh", onClick: discover.reload }
+                }
               />
             ) : !visible.length ? (
-              <EmptyState title="No tokens match these filters" body="Loosen a range or reset to see everything again." action={{ label: "Reset filters", onClick: () => setFilters(DEFAULT_FILTERS) }} />
+              <EmptyState
+                title="No tokens match these filters"
+                body="Loosen a range or reset to see everything again."
+                action={{
+                  label: "Reset filters",
+                  onClick: () => setFilters(DEFAULT_FILTERS),
+                }}
+              />
             ) : (
               <>
                 <ul className={GRID}>
@@ -217,7 +338,10 @@ export function Dashboard() {
                 </ul>
                 {visible.length > limit && (
                   <div className="mt-5 text-center">
-                    <Button variant="outline" onClick={() => setLimit((l) => l + PAGE)}>
+                    <Button
+                      variant="outline"
+                      onClick={() => setLimit((l) => l + PAGE)}
+                    >
                       Show more
                     </Button>
                   </div>
@@ -235,14 +359,24 @@ export function Dashboard() {
 
         <footer className="mt-10 border-t border-white/5 pt-4 text-xs text-muted">
           Market data from{" "}
-          <a className="underline hover:text-neon" href="https://dexscreener.com" target="_blank" rel="noopener noreferrer">
+          <a
+            className="underline hover:text-neon"
+            href="https://dexscreener.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             DEX Screener
           </a>
           . Memecoins are extremely risky. Nothing here is financial advice.
         </footer>
       </main>
 
-      <TokenDetail selected={selected} initial={selectedToken} demo={demo || isDemo} onClose={close} />
+      <TokenDetail
+        selected={selected}
+        initial={selectedToken}
+        demo={demo || isDemo}
+        onClose={close}
+      />
     </>
   );
 }

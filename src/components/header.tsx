@@ -16,7 +16,11 @@ export function Header({ query, onQueryChange, onSubmit }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
-      if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(target.tagName) && !document.querySelector('[role="dialog"]')) {
+      if (
+        e.key === "/" &&
+        !/INPUT|TEXTAREA|SELECT/.test(target.tagName) &&
+        !document.querySelector('[role="dialog"]')
+      ) {
         e.preventDefault();
         input.current?.focus();
       }
@@ -28,8 +32,15 @@ export function Header({ query, onQueryChange, onSubmit }: Props) {
   return (
     <header className="sticky top-0 z-40 border-b border-neon/30 bg-background/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
-        <a href="/" className="flex items-center gap-2 text-xl font-extrabold tracking-tight">
-          <TrendingUp aria-hidden className="h-7 w-7 text-neon drop-shadow-[0_0_8px_#ff2d8a]" strokeWidth={2.75} />
+        <a
+          href="/"
+          className="flex items-center gap-2 text-xl font-extrabold tracking-tight"
+        >
+          <TrendingUp
+            aria-hidden
+            className="h-7 w-7 text-neon drop-shadow-[0_0_8px_#ff2d8a]"
+            strokeWidth={2.75}
+          />
           <span>
             Meme<span className="text-neon">Tracker</span>
           </span>
@@ -44,7 +55,10 @@ export function Header({ query, onQueryChange, onSubmit }: Props) {
             input.current?.blur();
           }}
         >
-          <Search aria-hidden className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" />
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted"
+          />
           <input
             ref={input}
             type="text"
@@ -74,12 +88,17 @@ export function Header({ query, onQueryChange, onSubmit }: Props) {
           )}
         </form>
 
-        <span title="Wallet connection is not part of this version" className="ml-auto md:ml-0">
+        <span
+          title="Wallet connection is not part of this version"
+          className="ml-auto md:ml-0"
+        >
           <Button disabled>
             <Wallet className="h-4 w-4" />
             <span className="hidden sm:inline">Connect Wallet</span>
             <span className="sm:hidden">Wallet</span>
-            <span className="rounded bg-black/20 px-1 text-[10px] uppercase">soon</span>
+            <span className="rounded bg-black/20 px-1 text-[10px] uppercase">
+              soon
+            </span>
           </Button>
         </span>
       </div>
