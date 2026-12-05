@@ -62,3 +62,5 @@ export async function pairsForTokens(chainId: string, addresses: string[]): Prom
 export const topBoosts = async () => asArray<DexTokenRef>(await getJson("/token-boosts/top/v1", 60_000));
 export const latestBoosts = async () => asArray<DexTokenRef>(await getJson("/token-boosts/latest/v1", 60_000));
 export const latestProfiles = async () => asArray<DexTokenRef>(await getJson("/token-profiles/latest/v1", 60_000));
+
+export const latestCommunityTakeovers = async () => asArray<DexTokenRef>(await getJson("/community-takeovers/latest/v1", 60_000));
