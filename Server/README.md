@@ -1,38 +1,43 @@
 # MeTrackerCoin Server
 
-Standalone Node.js backend for the MeTrackerCoin frontend. It owns upstream API calls, caching, partial-source reporting, GMGN enrichment, and security analysis. Node.js 20.19+; Node built-ins only.
+Standalone Node.js backend for the MeTrackerCoin frontend. Node.js 20.19+; Node built-ins only.
 
 ## Run
+
 ```bash
 cd Server
 cp .env.example .env
 npm start
 ```
-The process reads environment variables from its environment; load .env with your process manager or hosting platform. Default port: 4000.
+
+Default port: 4000.
 
 ## API
-- GET /health
-- GET /v1/discover
-- GET /v1/search?q=...
-- GET /v1/token/:chain/:address
-- GET /v1/security/:chain/:address
 
-If API_SECRET is set, all routes except /health require Authorization: Bearer <API_SECRET>.
+- `GET /health`
+- `GET /v1/discover`
+- `GET /v1/search?q=...`
+- `GET /v1/token/:chain/:address`
+- `GET /v1/security/:chain/:address`
 
-## Data sources and partial responses
-DexScreener discovery combines latest profiles, boosts, community takeovers and pinned seed addresses. Optional GMGN trending uses the documented read-only gmgn-cli market trending command; token security uses gmgn-cli token security. Install gmgn-cli on the persistent Node host and set GMGN_API_KEY. Each upstream request is isolated; the discovery response includes sourceStatus, failedSources and partial instead of silently treating failures as an empty market.
+If `API_SECRET` is set, all routes except `/health` require `Authorization: Bearer <API_SECRET>`.
 
-GMGN trending addresses are resolved through DexScreener for pool and market data. A GMGN token with no DexScreener pool is not yet displayed as a complete market token. GMGN may apply default filters to trending results.
+## Providers
 
-## Security analysis and limits
-- GMGN metrics are third-party reported signals, not independent verification.
-- With an EVM_RPC_URLS entry, the server reads bytecode, EIP-1967 implementation/admin/beacon slots and common owner()/getOwner() getters.
-- LP locker identity and unlock timestamps remain unknown until a chain-specific locker registry and event decoder are configured.
-- Dynamic tax/blacklist permissions remain unknown until verified source/ABI and reachable permission-path analysis are implemented.
-- Wallet clustering/funding relationships remain unknown until an address-level holder and transaction-graph provider is connected.
-- Solana authority analysis is not independently probed in this first backend version.
+- **DexScreener:** pair data, boosts, profiles, community takeovers, search and token details.
+- **GeckoTerminal:** trending and new pools across Solana, Ethereum, BNB Chain and Base. Pool token addresses are resolved through DexScreener before appearing as normalized market records.
+- **GoPlus:** EVM token-security signals (honeypot, ownership/permission flags, tax indicators and related metadata).
+- **RugCheck:** Solana token risk report and authority/risk metadata.
+- **EVM RPC (optional):** bytecode, EIP-1967 implementation/admin/beacon slots and common owner()/getOwner() getters when an RPC URL is configured.
 
-Unknown does not mean safe. Limited RPC reads are not a full audit.
+No GMGN account, API key, or paid subscription is required by this backend. Public provider endpoints have rate limits and can change or become unavailable. Results are cached and each discovery source is isolated; responses include `sourceStatus`, `failedSources` and `partial`.
 
 ## Connect the frontend
-Set BACKEND_URL=http://localhost:4000 and optionally BACKEND_API_SECRET in the frontend .env.local. Set the matching API_SECRET in this service. The Next.js API routes proxy requests server-to-server; the secret is not sent to browser code. Use HTTPS and infrastructure-level rate limiting for public deployment.
+
+Set `BACKEND_URL=http://localhost:4000` and optionally `BACKEND_API_SECRET` in the frontend `.env.local`. Set the matching `API_SECRET` in this service. The secret is not sent to browser code. Use HTTPS and infrastructure-level rate limiting for public deployment.
+
+## Security limits
+
+GoPlus and RugCheck are third-party signals, not independent audits. LP locker identity and unlock timestamps are not independently verified. EIP-1967 probes do not detect every proxy pattern or prove the complete upgrade authority. Dynamic tax/blacklist permissions require verified-source and permission-path analysis. Wallet clustering requires a holder/funding graph provider. Solana authority fields are reported from RugCheck, not independently verified by an RPC adapter.
+
+A provider's missing or failed result is `unknown`, not safe. Limited RPC reads and third-party risk scores are not a full audit.

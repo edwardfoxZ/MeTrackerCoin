@@ -3,7 +3,6 @@ import { latestBoosts, latestCommunityTakeovers, latestProfiles, pairsForToken, 
 import { pairsToTokens } from "../dexscreener/normalize";
 import type { DexPair, DexTokenRef } from "../dexscreener/schema";
 import { SEED_KEYS, SEED_TOKENS, tokenKey } from "../seeds";
-import { gmgnTokenRefs } from "./gmgn";
 import type { Token } from "../types";
 import type { MarketDataProvider } from "./types";
 
@@ -11,15 +10,14 @@ const MAX_PER_CHAIN = 120;
 const BATCH_SIZE = 30;
 
 /**
- * The public API has no "trending" endpoint. Discovery combines:
- * pinned long-running memes + recently profiled tokens + boosted (paid) tokens.
+ * DexScreener discovery combines pinned long-running memes, recent profiles,
+ * community takeovers and boosted tokens. The separate Server adds GeckoTerminal.
  */
 async function discover(): Promise<{ tokens: Token[]; partial: boolean }> {
-  const feeds = await Promise.allSettled([gmgnTokenRefs(), topBoosts(), latestBoosts(), latestProfiles(), latestCommunityTakeovers()]);
+  const feeds = await Promise.allSettled([topBoosts(), latestBoosts(), latestProfiles(), latestCommunityTakeovers()]);
   const refs: DexTokenRef[] = [
     ...SEED_TOKENS.map((s) => ({ chainId: s.chainId, tokenAddress: s.address })),
-    ...(feeds[0].status === "fulfilled" ? feeds[0].value : []),
-    ...feeds.slice(1).flatMap((f) => (f.status === "fulfilled" ? f.value : [])),
+    ...feeds.flatMap((f) => (f.status === "fulfilled" ? f.value : [])),
   ];
 
   const byChain = new Map<string, Map<string, string>>();
@@ -42,7 +40,6 @@ async function discover(): Promise<{ tokens: Token[]; partial: boolean }> {
   const failure = batches.find((b) => b.status === "rejected");
   if (!pairs.length && failure?.status === "rejected") throw failure.reason;
 
-  // Keep only tokens we asked for: a response can include pools where they are the quote side.
   const wanted = new Set([...byChain.values()].flatMap((m) => [...m.keys()]));
   const tokens = pairsToTokens(pairs, SEED_KEYS)
     .filter((t) => wanted.has(tokenKey(t.chainId, t.address)))
