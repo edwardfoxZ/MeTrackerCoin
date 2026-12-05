@@ -1,5 +1,5 @@
 import { BadgeCheck, Clock, Droplet, Rocket } from "lucide-react";
-import { chainLabel, formatAge, formatPrice, formatUsdCompact } from "@/lib/format";
+import { chainLabel, formatAge, formatUsdCompact } from "@/lib/format";
 import { assessRisk } from "@/lib/risk";
 import type { Token } from "@/lib/types";
 import { PriceChange } from "./price-change";
