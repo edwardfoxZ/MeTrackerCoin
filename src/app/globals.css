@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-image: radial-gradient(60rem 28rem at 85% -4rem, rgba(255, 45, 138, 0.13), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+::selection {
+  background: #ff2d8a;
+  color: #000;
+}
+
+@layer utilities {
+  .text-glow {
+    text-shadow: 0 0 14px rgba(255, 45, 138, 0.75);
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .thin-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 45, 138, 0.4) transparent;
+  }
+  .animate-fade-in {
+    animation: fade-in 160ms ease-out;
+  }
+}
+
+/* Faint terminal grid behind the carousel. */
+.grid-glow::before {
+  content: "";
+  position: absolute;
+  inset: -1.25rem 0 0;
+  z-index: -1;
+  background-image: linear-gradient(rgba(255, 45, 138, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 45, 138, 0.09) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse at 75% 0%, #000, transparent 70%);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
