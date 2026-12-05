@@ -88,6 +88,7 @@ export function Dashboard() {
   const discover = useApi<DiscoverResponse>(`/api/discover${demo ? "?demo=1" : ""}`, 10_000);
   const search = useApi<SearchResponse>(
     searching && debounced ? `/api/search?q=${encodeURIComponent(debounced)}${demo ? "&demo=1" : ""}` : null,
+    10_000,
   );
 
   const active = searching ? search : discover;
