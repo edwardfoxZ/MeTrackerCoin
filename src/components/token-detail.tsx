@@ -3,7 +3,7 @@
 import { Check, Copy, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { useApi } from "@/hooks/use-api";
-import { chainLabel, formatAge, formatPrice, formatUsdCompact, shortAddress } from "@/lib/format";
+import { chainLabel, formatAge, formatUsdCompact, shortAddress } from "@/lib/format";
 import { assessRisk } from "@/lib/risk";
 import type { Token, TokenResponse } from "@/lib/types";
 import { PriceChange } from "./price-change";
