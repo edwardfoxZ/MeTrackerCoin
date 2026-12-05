@@ -1,19 +1,133 @@
 import "server-only";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import type { Token } from "../types";
 import type { MatchEngine, SignalProvider } from "./types";
 
-/**
- * GMGN integration point. Intentionally not implemented: no GMGN calls are made today.
- *
- * To implement, return objects here instead of null:
- *   - MatchEngine.getMatches: rank using GMGN trending / smart-money data
- *   - SignalProvider.enrich:  set token.topHolderPct (lights up the "Concentrated" badge)
- *
- * Keep GMGN_API_KEY on the server. Do not add trading keys to this app.
- */
-export function createGmgnProviders(apiKey = process.env.GMGN_API_KEY): {
+const execFileAsync = promisify(execFile);
+const TTL = 45_000;
+const CHAINS: Record<string, string> = {
+  solana: "sol", ethereum: "eth", bsc: "bsc", base: "base",
+  arbitrum: "arbitrum", avalanche: "avalanche",
+};
+type GmgnRow = Record<string, unknown> & { address?: string; chain?: string; token_address?: string };
+let snapshot: { expires: number; rows: GmgnRow[] } | null = null;
+let inflight: Promise<GmgnRow[]> | null = null;
+
+const asNumber = (v: unknown): number | null => {
+  const n = typeof v === "string" && v.trim() ? Number(v) : v;
+  return typeof n === "number" && Number.isFinite(n) ? n : null;
+};
+const asBool = (v: unknown): boolean | null => {
+  if (v === true || v === 1 || v === "1" || v === "yes" || v === "true") return true;
+  if (v === false || v === 0 || v === "0" || v === "no" || v === "false") return false;
+  return null;
+};
+const ratioPct = (v: unknown) => {
+  const n = asNumber(v);
+  return n == null ? null : Math.max(0, Math.min(100, n <= 1 ? n * 100 : n));
+};
+const rowsFrom = (raw: string): GmgnRow[] => {
+  const parsed = JSON.parse(raw) as unknown;
+  if (Array.isArray(parsed)) return parsed as GmgnRow[];
+  if (!parsed || typeof parsed !== "object") return [];
+  const root = parsed as Record<string, unknown>;
+  const data = root.data && typeof root.data === "object" ? root.data as Record<string, unknown> : root;
+  const rank = data.rank ?? data.list ?? data.tokens;
+  return Array.isArray(rank) ? rank as GmgnRow[] : [];
+};
+
+async function fetchTrending(): Promise<GmgnRow[]> {
+  if (!process.env.GMGN_API_KEY) return [];
+  if (snapshot && snapshot.expires > Date.now()) return snapshot.rows;
+  if (inflight) return inflight;
+  inflight = (async () => {
+    const cli = process.env.GMGN_CLI_PATH || "gmgn-cli";
+    const results = await Promise.allSettled(
+      Object.values(CHAINS).map(async (chain) => {
+        const { stdout } = await execFileAsync(cli, [
+          "market", "trending", "--chain", chain, "--interval", "1h",
+          "--order-by", "volume", "--limit", "60", "--raw",
+        ], {
+          timeout: 12_000,
+          maxBuffer: 4 * 1024 * 1024,
+          env: { ...process.env, GMGN_API_KEY: process.env.GMGN_API_KEY },
+        });
+        return rowsFrom(stdout);
+      }),
+    );
+    const rows = results.flatMap((r) => r.status === "fulfilled" ? r.value : []);
+    snapshot = { expires: Date.now() + TTL, rows };
+    return rows;
+  })().finally(() => { inflight = null; });
+  return inflight;
+}
+
+/** Read-only GMGN trending feed. Uses GMGN's documented CLI, never its swap commands. */
+export async function gmgnTokenRefs(): Promise<{ chainId: string; tokenAddress: string }[]> {
+  const rows = await fetchTrending();
+  const reverse = Object.fromEntries(Object.entries(CHAINS).map(([dex, gmgn]) => [gmgn, dex]));
+  const refs = new Map<string, { chainId: string; tokenAddress: string }>();
+  for (const row of rows) {
+    const chain = String(row.chain ?? "");
+    const chainId = reverse[chain] ?? (chain === "sol" ? "solana" : chain === "eth" ? "ethereum" : chain);
+    const tokenAddress = String(row.address ?? row.token_address ?? "");
+    if (chainId && tokenAddress) refs.set(`${chainId}:${tokenAddress.toLowerCase()}`, { chainId, tokenAddress });
+  }
+  return [...refs.values()];
+}
+
+export function createGmgnProviders(): {
   matchEngine: MatchEngine | null;
   signals: SignalProvider | null;
 } {
-  void apiKey;
-  return { matchEngine: null, signals: null };
+  if (!process.env.GMGN_API_KEY) return { matchEngine: null, signals: null };
+
+  const signals: SignalProvider = {
+    name: "gmgn",
+    async enrich(tokens: Token[]) {
+      const rows = await fetchTrending();
+      const index = new Map<string, GmgnRow>();
+      for (const row of rows) {
+        const chain = String(row.chain ?? "");
+        const address = String(row.address ?? row.token_address ?? "");
+        const chainId = chain === "sol" ? "solana" : chain === "eth" ? "ethereum" : chain;
+        if (address && chainId) index.set(`${chainId}:${address.toLowerCase()}`, row);
+      }
+      return tokens.map((token) => {
+        const row = index.get(`${token.chainId}:${token.address.toLowerCase()}`);
+        if (!row) return token;
+        const mint = asBool(row.renounced_mint);
+        const freeze = asBool(row.renounced_freeze_account);
+        const owner = asBool(row.is_renounced);
+        const honeypot = asBool(row.is_honeypot);
+        const wash = asBool(row.is_wash_trading);
+        return {
+          ...token,
+          topHolderPct: ratioPct(row.top_10_holder_rate) ?? token.topHolderPct,
+          gmgnRisk: {
+            rugRatio: asNumber(row.rug_ratio),
+            top10HolderPct: ratioPct(row.top_10_holder_rate),
+            insiderPct: ratioPct(row.rat_trader_amount_rate),
+            bundlerPct: ratioPct(row.bundler_rate),
+            devHoldPct: ratioPct(row.dev_team_hold_rate),
+            lockPct: ratioPct(row.lock_percent),
+            buyTaxPct: ratioPct(row.buy_tax),
+            sellTaxPct: ratioPct(row.sell_tax),
+            mintAuthorityActive: mint == null ? null : !mint,
+            freezeAuthorityActive: freeze == null ? null : !freeze,
+            ownerRenounced: owner,
+            honeypot,
+            washTrading: wash,
+            openSource: asBool(row.is_open_source),
+            burnStatus: typeof row.burn_status === "string" ? row.burn_status : null,
+            creatorStatus: typeof row.creator_token_status === "string" ? row.creator_token_status : null,
+            sniperCount: asNumber(row.sniper_count),
+            smartMoneyCount: asNumber(row.smart_degen_count),
+          },
+        };
+      });
+    },
+  };
+  return { matchEngine: null, signals };
 }
