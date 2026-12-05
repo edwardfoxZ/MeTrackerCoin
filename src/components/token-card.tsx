@@ -3,6 +3,7 @@ import { chainLabel, formatAge, formatPrice, formatUsdCompact } from "@/lib/form
 import { assessRisk } from "@/lib/risk";
 import type { Token } from "@/lib/types";
 import { PriceChange } from "./price-change";
+import { AnimatedPrice } from "./animated-price";
 import { RiskBadges } from "./risk-badges";
 import { Sparkline } from "./sparkline";
 import { TokenLogo } from "./token-logo";
@@ -50,7 +51,7 @@ export function TokenCard({ token, onSelect }: { token: Token; onSelect: (t: Tok
       </span>
 
       <span className="flex flex-wrap items-baseline gap-x-2">
-        <span className="font-mono text-xl font-bold tabular-nums">{formatPrice(token.priceUsd)}</span>
+        <AnimatedPrice value={token.priceUsd} className="font-mono text-xl font-bold tabular-nums" />
         <PriceChange value={token.priceChange.h24} className="text-sm" />
       </span>
 
@@ -96,7 +97,7 @@ export function MatchCard({ token, score, reasons, onSelect }: { token: Token; s
         </span>
       </span>
       <span className="flex flex-wrap items-baseline gap-x-2">
-        <span className="font-mono text-lg font-bold tabular-nums">{formatPrice(token.priceUsd)}</span>
+        <AnimatedPrice value={token.priceUsd} className="font-mono text-lg font-bold tabular-nums" />
         <PriceChange value={token.priceChange.h24} className="text-sm" />
       </span>
       <span className="flex items-center justify-between text-xs text-muted">
