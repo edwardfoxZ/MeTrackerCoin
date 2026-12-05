@@ -97,8 +97,9 @@ export function createGmgnProviders(): {
       return tokens.map((token) => {
         const row = index.get(`${token.chainId}:${token.address.toLowerCase()}`);
         if (!row) return token;
-        const mint = asBool(row.renounced_mint);
-        const freeze = asBool(row.renounced_freeze_account);
+        const isSolana = token.chainId === "solana";
+        const mint = isSolana ? asBool(row.renounced_mint) : null;
+        const freeze = isSolana ? asBool(row.renounced_freeze_account) : null;
         const owner = asBool(row.is_renounced);
         const honeypot = asBool(row.is_honeypot);
         const wash = asBool(row.is_wash_trading);
