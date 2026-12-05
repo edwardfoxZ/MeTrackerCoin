@@ -7,6 +7,7 @@ import { chainLabel, formatAge, formatPrice, formatUsdCompact, shortAddress } fr
 import { assessRisk } from "@/lib/risk";
 import type { Token, TokenResponse } from "@/lib/types";
 import { PriceChange } from "./price-change";
+import { AnimatedPrice } from "./animated-price";
 import { RiskBadges } from "./risk-badges";
 import { CuratedMark } from "./token-card";
 import { TokenLogo } from "./token-logo";
@@ -99,7 +100,7 @@ function Body({ token, demo, stale }: { token: Token; demo: boolean; stale: bool
       </div>
 
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <span className="font-mono text-3xl font-bold">{formatPrice(token.priceUsd)}</span>
+        <AnimatedPrice value={token.priceUsd} className="font-mono text-3xl font-bold" />
         {(["m5", "h1", "h6", "h24"] as const).map((k) => (
           <span key={k} className="text-sm">
             <span className="mr-1 text-xs uppercase text-muted">{k.slice(1) + k[0]}</span>
@@ -165,7 +166,7 @@ export function TokenDetail({ selected, initial, demo, onClose }: { selected: To
   const url = selected
     ? `/api/token/${encodeURIComponent(selected.chainId)}/${encodeURIComponent(selected.address)}${demo ? "?demo=1" : ""}`
     : null;
-  const { data, error, reload } = useApi<TokenResponse>(url, 30_000);
+  const { data, error, reload } = useApi<TokenResponse>(url, 10_000);
   // Keep the card's token while refreshing so the chart does not reload with a different pool.
   const fresh = data?.token;
   const token = fresh && initial ? { ...fresh, pairAddress: initial.pairAddress, topHolderPct: fresh.topHolderPct ?? initial.topHolderPct } : (fresh ?? initial);
