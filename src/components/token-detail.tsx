@@ -135,7 +135,7 @@ function Body({ token, demo, stale }: { token: Token; demo: boolean; stale: bool
           <p className="text-xs text-muted">None of the basic heuristics fired.</p>
         )}
         <p className="mt-2 text-xs text-muted">
-          These checks do not cover contract code, mint or freeze authority, honeypots or LP locks
+          Signals depend on GMGN availability and chain coverage. They do not independently verify locker legitimacy, unlock dates, proxy admin permissions, hidden transfer restrictions or wallet relationships
           {token.topHolderPct == null ? ", and holder concentration data is not available" : ""}. No flags does not mean safe.
         </p>
       </div>
