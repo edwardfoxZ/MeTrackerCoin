@@ -1,0 +1,8 @@
+{
+  "name": "memetracker-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.19" },
+  "scripts": { "start": "node index.mjs", "dev": "node --watch index.mjs", "check": "node --check index.mjs" }
+}
