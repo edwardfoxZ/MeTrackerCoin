@@ -85,7 +85,7 @@ export function Dashboard() {
   const debounced = useDebounce(trimmed, 350);
   const searching = trimmed.length > 0;
 
-  const discover = useApi<DiscoverResponse>(`/api/discover${demo ? "?demo=1" : ""}`, 60_000);
+  const discover = useApi<DiscoverResponse>(`/api/discover${demo ? "?demo=1" : ""}`, 10_000);
   const search = useApi<SearchResponse>(
     searching && debounced ? `/api/search?q=${encodeURIComponent(debounced)}${demo ? "&demo=1" : ""}` : null,
   );
