@@ -22,7 +22,7 @@ cp .env.example .env.local   # then set DATA_MODE=mock
 ## Features
 
 - Search by symbol, name or address (press `/` to focus)
-- "Top matches by AI" carousel and discovery grid, refreshed every 60s
+- "Top matches by AI" carousel and discovery grid, refreshed every 10s
 - Filters (market cap, liquidity, age, chain, 24h volume, 24h change, hide high-risk) and sorting; a drawer below 1024px
 - Detail view with a DexScreener chart embed and stats, linkable via `?token=chain:address`
 - Risk badges, loading, empty and error states
@@ -30,7 +30,7 @@ cp .env.example .env.local   # then set DATA_MODE=mock
 ## What the numbers mean
 
 - **"AI" matches are not AI yet.** `src/lib/ranking.ts` scores volume (40), liquidity (30), 24h momentum (20) and buy share (10). High-risk tokens are excluded. Paid boosts are ignored.
-- **"Trending" is assembled here.** The app combines pinned established memes (`src/lib/seeds.ts`), recently profiled tokens and boosted tokens (paid promotion, labelled on cards). It is not DexScreener's website trending list. "Popularity" sorting is 24h volume in discovery and liquidity in search.
+- **"Trending" is assembled here.** The app combines pinned established memes (`src/lib/seeds.ts`), recently profiled tokens, community takeovers, boosted tokens and optional GMGN trending feeds (paid promotion, labelled on cards). It is not DexScreener's website trending list. "Popularity" sorting is 24h volume in discovery and liquidity in search.
 - **Blue checkmark** = on the pinned list. It is not an audit or endorsement.
 - **Card sparklines** are approximations joined from the 5m/1h/6h/24h changes, not price history.
 - Price, liquidity and volume are for one **main pool** (deepest among pools with at least $1K daily volume). Age is the oldest pool seen.
@@ -47,7 +47,7 @@ cp .env.example .env.local   # then set DATA_MODE=mock
 | Crashing / Parabolic | 24h change at or below -50% / at or above +200% |
 | Concentrated | top holders 30%+ (**only if a provider supplies it; DexScreener does not**) |
 
-These do not check contract code, mint or freeze authority, honeypots or LP locks. No badge does not mean safe.
+DexScreener alone does not expose contract privileges, honeypots or LP-lock verification. Optional GMGN signals add reported mint/freeze, ownership, honeypot, wash-trading, insider/bundler, dev-hold, tax and LP-lock metrics. These are third-party signals, not independent audits; locker legitimacy, unlock dates, proxy admin permissions and wallet relationships still require deeper chain-specific verification. Missing data is not a clean result.
 
 ## Structure
 
