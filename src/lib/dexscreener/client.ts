@@ -56,7 +56,7 @@ export async function pairsForToken(address: string): Promise<DexPair[]> {
 /** Batch lookup, max 30 addresses per call. */
 export async function pairsForTokens(chainId: string, addresses: string[]): Promise<DexPair[]> {
   const path = `/tokens/v1/${encodeURIComponent(chainId)}/${addresses.map(encodeURIComponent).join(",")}`;
-  return asArray<DexPair>(await getJson<unknown>(path, 30_000));
+  return asArray<DexPair>(await getJson<unknown>(path, 8_000));
 }
 
 export const topBoosts = async () => asArray<DexTokenRef>(await getJson("/token-boosts/top/v1", 60_000));
