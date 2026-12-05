@@ -47,7 +47,7 @@ body {
   background-size: 32px 32px, cover, 32px 32px;
   background-position: top left, center, top left;
   background-repeat: repeat, no-repeat, repeat;
-  mask-image: linear-gradient(to left, transparent, #000 35%);
+  mask-image: linear-gradient(to right, transparent, #000 35%, #000 65%, transparent);
 }
 
 @keyframes fade-in {
