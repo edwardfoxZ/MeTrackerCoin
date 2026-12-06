@@ -7,6 +7,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import {
   countActiveFilters,
   DEFAULT_FILTERS,
+  filtersToSearchParams,
   matchesFilters,
   sortTokens,
   type Filters,
@@ -102,14 +103,19 @@ export function Dashboard() {
   const debounced = useDebounce(trimmed, 350);
   const searching = trimmed.length > 0;
 
+  const filterQuery = filtersToSearchParams(filters).toString();
+  const discoverParams = new URLSearchParams(filterQuery);
+  if (demo) discoverParams.set("demo", "1");
+  const searchParams = new URLSearchParams(filterQuery);
+  if (searching && debounced) searchParams.set("q", debounced);
+  if (demo) searchParams.set("demo", "1");
+
   const discover = useApi<DiscoverResponse>(
-    `/api/discover${demo ? "?demo=1" : ""}`,
+    `/api/discover${discoverParams.size ? `?${discoverParams}` : ""}`,
     60_000,
   );
   const search = useApi<SearchResponse>(
-    searching && debounced
-      ? `/api/search?q=${encodeURIComponent(debounced)}${demo ? "&demo=1" : ""}`
-      : null,
+    searching && debounced ? `/api/search?${searchParams}` : null,
   );
 
   const active = searching ? search : discover;
@@ -121,18 +127,17 @@ export function Dashboard() {
 
   const all = useMemo<Token[]>(() => active.data?.tokens ?? [], [active.data]);
   const visible = useMemo(
-    () =>
-      sortTokens(
-        all.filter((t) => matchesFilters(t, filters)),
-        sort,
-      ),
-    [all, filters, sort],
+    () => sortTokens(
+      active.data?.filtering ? all : all.filter((token) => matchesFilters(token, filters)),
+      sort,
+    ),
+    [active.data, all, filters, sort],
   );
   const chains = useMemo(
     () =>
       [
         ...new Set(
-          [...(discover.data?.tokens ?? []), ...all].map((t) => t.chainId),
+          [...(discover.data?.availableChains ?? discover.data?.tokens.map((token) => token.chainId) ?? []), ...all.map((token) => token.chainId)],
         ),
       ].sort(),
     [discover.data, all],
@@ -276,8 +281,8 @@ export function Dashboard() {
             {active.data && (
               <p aria-live="polite" className="mb-3 text-xs text-muted">
                 Showing {Math.min(limit, visible.length)} of {visible.length}
-                {visible.length !== all.length &&
-                  ` (${all.length - visible.length} hidden by filters)`}
+                {active.data.filtering && active.data.filtering.totalBefore > visible.length &&
+                  ` (${active.data.filtering.totalBefore - visible.length} hidden by filters)`}
                 {searching &&
                   ". Tickers are not unique: check the address before trusting a match."}
                 {!searching &&
@@ -285,14 +290,19 @@ export function Dashboard() {
                   ". Includes pinned majors, DexScreener feeds."}
               </p>
             )}
+            {active.data?.filtering?.riskScan.requested && (
+              <p className="mb-3 rounded-lg border border-warn/30 bg-warn/5 px-3 py-2 text-xs text-warn">
+                The risk filter uses known signals only. Of {active.data.filtering.riskScan.candidates} candidates, {active.data.filtering.riskScan.scanned} were scanned; provider data was available for {active.data.filtering.riskScan.withProviderData}. {active.data.filtering.riskScan.withoutProviderData} returned no provider data and {active.data.filtering.riskScan.notScanned} exceeded the scan cap. Unknown does not mean safe.
+              </p>
+            )}
             {active.error && active.data && (
               <p className="mb-3 text-xs text-warn">
                 Refresh failed: {active.error}
               </p>
             )}
-            {!searching && discover.data?.partial && (
+            {!searching && discover.data?.partial && !discover.data.filtering?.riskScan.requested && (
               <p className="mb-3 text-xs text-warn">
-                Some data sources did not respond. This list may be incomplete.
+                Some market data sources did not respond. This list may be incomplete.
               </p>
             )}
 
@@ -306,11 +316,13 @@ export function Dashboard() {
               />
             ) : !all.length ? (
               <EmptyState
-                title={searching ? "No tokens found" : "Nothing to show yet"}
+                title={active.data?.filtering?.totalBefore ? "No tokens match these filters" : searching ? "No tokens found" : "Nothing to show yet"}
                 body={
-                  searching
-                    ? "Try a different symbol or name, or paste the full token address."
-                    : "The data source returned no tokens."
+                  active.data?.filtering?.totalBefore
+                    ? "Loosen a range or reset filters to see more tokens."
+                    : searching
+                      ? "Try a different symbol or name, or paste the full token address."
+                      : "The data source returned no tokens."
                 }
                 action={
                   searching

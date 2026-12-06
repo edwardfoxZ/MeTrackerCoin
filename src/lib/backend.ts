@@ -10,7 +10,8 @@ export async function proxyBackend(path: string): Promise<NextResponse | null> {
     const response = await fetch(`${base}${path}`, {
       headers,
       cache: "no-store",
-      signal: AbortSignal.timeout(18_000),
+      // The risk filter may fan out to a bounded set of cached third-party checks.
+      signal: AbortSignal.timeout(65_000),
     });
     const body = await response.text();
     return new NextResponse(body, {

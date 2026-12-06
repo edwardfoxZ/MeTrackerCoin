@@ -10,7 +10,11 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "backend:dev": "npm --prefix Server run dev",
+    "backend:build": "npm --prefix Server run build",
+    "backend:start": "npm --prefix Server start",
+    "backend:check": "npm --prefix Server run check"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",
