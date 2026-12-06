@@ -13,6 +13,7 @@ export const DialogDescription = DialogPrimitive.Description;
 const positions = {
   center:
     "left-1/2 top-1/2 max-h-[92dvh] w-[calc(100vw-1.5rem)] max-w-4xl -translate-x-1/2 -translate-y-1/2 rounded-2xl",
+  full: "left-1/2 top-1/2 h-[96dvh] w-[calc(100vw-1rem)] max-w-[1760px] -translate-x-1/2 -translate-y-1/2 rounded-2xl",
   right: "inset-y-0 right-0 w-[min(22rem,100vw)] rounded-l-2xl",
 };
 
