@@ -1,12 +1,27 @@
 {
-  "name": "memetracker-server",
+  "name": "memetrackercoin-api",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "engines": { "node": ">=20.19" },
   "scripts": {
-    "start": "node --env-file=.env index.mjs",
-    "dev": "node --watch --env-file=.env index.mjs",
-    "check": "node --check index.mjs"
+    "dev": "node --env-file-if-exists=.env --import tsx --watch index.ts",
+    "build": "tsup index.ts --format esm --target node20 --platform node --out-dir dist --clean --sourcemap",
+    "start": "node --env-file-if-exists=.env dist/index.js",
+    "check": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@fastify/rate-limit": "^11.3.0",
+    "fastify": "^5.12.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.3",
+    "tsup": "^8.5.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "esbuild": "^0.28.2"
   }
 }

@@ -103,10 +103,15 @@ export function FiltersPanel({ applied, chains, onApply, heading }: Props) {
         <Label hint="Price change over the last 24 hours">24h change</Label>
         <Select label="24h change" value={draft.change} onValueChange={(v) => set("change", v)} options={CHANGE_OPTIONS} />
       </div>
-      <label className="flex items-center justify-between gap-3 text-sm font-semibold">
-        Hide high-risk
-        <Switch checked={draft.hideHighRisk} onCheckedChange={(v) => set("hideHighRisk", v)} />
-      </label>
+      <div>
+        <label className="flex items-center justify-between gap-3 text-sm font-semibold">
+          Hide known high-risk
+          <Switch checked={draft.hideHighRisk} onCheckedChange={(v) => set("hideHighRisk", v)} />
+        </label>
+        <p className="mt-1 text-xs leading-relaxed text-muted">
+          Excludes known severe signals (honeypot, active authorities, blacklist/pause, adjustable tax/limits, unlocked LP and major concentration). Owner/proxy warnings remain visible; missing data is unknown, not safe.
+        </p>
+      </div>
       <div className="space-y-2 pt-1">
         <Button type="submit" className="w-full">
           <Filter className="h-4 w-4" /> Apply Filters{dirty ? " •" : ""}

@@ -19,6 +19,6 @@ export const SEED_TOKENS: { chainId: string; address: string }[] = [
 
 /** EVM addresses are case-insensitive; Solana (base58) addresses are not. */
 export const tokenKey = (chainId: string, address: string) =>
-  `${chainId}:${address.startsWith("0x") ? address.toLowerCase() : address}`;
+  `${chainId}:${/^0x/i.test(address) ? address.toLowerCase() : address}`;
 
 export const SEED_KEYS: ReadonlySet<string> = new Set(SEED_TOKENS.map((s) => tokenKey(s.chainId, s.address)));
